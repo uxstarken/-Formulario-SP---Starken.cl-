@@ -189,6 +189,91 @@ function CustomDropdown({ value, onChange, onBlur, options, placeholder, hasErro
   );
 }
 
+function PrivacyAndCommsSection({
+  terminos,
+  comunicaciones,
+  onTerminosChange,
+  onComunicacionesChange,
+  terminosError
+}) {
+  return (
+    <div className="col-span-1 md:col-span-2 pt-2">
+      <fieldset
+        className={`w-full rounded-xl border bg-[#FAF7FC]/75 px-4 sm:px-5 pt-3.5 pb-4 transition-colors ${
+          terminosError ? 'border-[#ff4d4f]/60' : 'border-[#E7DDF0]'
+        }`}
+      >
+        <legend className="px-2 font-din text-[14px] sm:text-[15px] font-bold text-[#48185A] leading-tight">
+          Privacidad y comunicaciones
+        </legend>
+
+        {/* Checkbox 1: Términos de uso y Política de privacidad (Obligatorio) */}
+        <div>
+          <label className="flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={terminos}
+              onChange={(e) => onTerminosChange(e.target.checked)}
+              className="mt-0.5 w-[18px] h-[18px] rounded-[4px] border border-gray-400 accent-[#48185A] focus:ring-[#48185A] cursor-pointer flex-shrink-0"
+            />
+            <span className="font-nunito text-[13.5px] sm:text-[14px] text-[#303030] leading-snug">
+              He leído y acepto los{' '}
+              <a
+                href="https://starken.cl/condiciones"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-[#6941C6] font-semibold underline hover:text-[#48185A] transition-colors"
+              >
+                términos de uso
+              </a>{' '}
+              y la{' '}
+              <a
+                href="https://starken.cl/privacidad-y-datos"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-[#6941C6] font-semibold underline hover:text-[#48185A] transition-colors"
+              >
+                política de privacidad
+              </a>
+              . <span className="text-[#ff4d4f] font-semibold">*</span>
+            </span>
+          </label>
+          {terminosError && (
+            <p className="font-nunito text-xs text-[#ff4d4f] mt-1.5 ml-[30px] font-normal">
+              {terminosError}
+            </p>
+          )}
+        </div>
+
+        <div className="my-3.5 border-t border-[#EAE2F0]" />
+
+        {/* Checkbox 2: Comunicaciones comerciales (Opcional) */}
+        <div>
+          <label className="flex items-start gap-3 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={comunicaciones}
+              onChange={(e) => onComunicacionesChange(e.target.checked)}
+              className="mt-0.5 w-[18px] h-[18px] rounded-[4px] border border-gray-400 accent-[#48185A] focus:ring-[#48185A] cursor-pointer flex-shrink-0"
+            />
+            <span className="flex flex-col">
+              <span className="font-nunito text-[13.5px] sm:text-[14px] text-[#303030] leading-snug">
+                Quiero recibir publicidad, promociones y comunicaciones comerciales de Starken.{' '}
+                <span className="text-[#505050] font-normal">(Opcional)</span>
+              </span>
+              <span className="font-nunito text-[12px] text-[#505050] mt-1 leading-snug">
+                Puedes retirar tu autorización cuando quieras desde el enlace en nuestros correos.
+              </span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
+  );
+}
+
 export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted }) {
   const isApi = optionType === 'api';
 
@@ -198,7 +283,9 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
     correo: '',
     celular: '',
     direccion: '',
-    comuna: ''
+    comuna: '',
+    terminos: false,
+    comunicaciones: false
   });
 
   // Option 2 state (Beneficios + Integración API)
@@ -211,7 +298,8 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
     otraPlataforma: '',
     correo: '',
     celular: '',
-    terminos: false
+    terminos: false,
+    comunicaciones: false
   });
 
   const [touched, setTouched] = useState({});
@@ -299,6 +387,10 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
     errors1.comuna = 'Seleccione una comuna válida.';
   }
 
+  if (!form1.terminos) {
+    errors1.terminos = 'Debe aceptar los términos de uso y la política de privacidad.';
+  }
+
   // Validations for Option 2 (Beneficios + Integración API)
   const errors2 = {};
   if (!form2.razonSocial.trim()) {
@@ -370,7 +462,8 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
         correo: true,
         celular: true,
         direccion: true,
-        comuna: true
+        comuna: true,
+        terminos: true
       });
     }
 
@@ -388,7 +481,9 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
       correo: '',
       celular: '',
       direccion: '',
-      comuna: ''
+      comuna: '',
+      terminos: false,
+      comunicaciones: false
     });
     setForm2({
       razonSocial: '',
@@ -399,7 +494,8 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
       otraPlataforma: '',
       correo: '',
       celular: '',
-      terminos: false
+      terminos: false,
+      comunicaciones: false
     });
     setTouched({});
     setSubmitted(false);
@@ -457,7 +553,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 1. Nombre y apellido */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Nombre y apellido
+                Nombre y apellido <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="text"
@@ -479,7 +575,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 2. Correo */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Correo
+                Correo <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="email"
@@ -500,7 +596,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 3. Celular */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Celular
+                Celular <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="tel"
@@ -525,7 +621,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 4. Dirección de tu negocio */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Dirección de tu negocio
+                Dirección de tu negocio <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="text"
@@ -546,7 +642,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 5. Comuna */}
             <div className="md:col-span-2">
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Comuna
+                Comuna <span className="text-[#ff4d4f]">*</span>
               </label>
               <CustomDropdown
                 value={form1.comuna}
@@ -562,14 +658,21 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
               )}
             </div>
 
-            {/* Nota de campo obligatorio (pegado a Comuna en Opción 1, baja en Opción 2 con el checkbox) */}
-            <div className="col-span-1 md:col-span-2 pt-0.5">
-              <p className="font-nunito text-[14px] text-[#505050]">Todos los campos son obligatorios</p>
-            </div>
+            {/* 6. Privacidad y comunicaciones */}
+            <PrivacyAndCommsSection
+              terminos={form1.terminos}
+              comunicaciones={form1.comunicaciones}
+              onTerminosChange={(checked) => handleForm1Change('terminos', checked)}
+              onComunicacionesChange={(checked) => handleForm1Change('comunicaciones', checked)}
+              terminosError={showError('terminos') ? errors1.terminos : ''}
+            />
           </div>
 
-          {/* Botón Enviar en color Naranjo #F97316 alineado a la derecha */}
-          <div className="pt-4 flex justify-end">
+          {/* Nota de campos obligatorios y Botón Enviar */}
+          <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p className="font-nunito text-[14px] text-[#505050]">
+              Los campos marcados con <span className="text-[#ff4d4f] font-semibold">*</span> son obligatorios.
+            </p>
             <button
               type="submit"
               className="w-full sm:w-56 py-3.5 px-8 bg-[#F97316] hover:bg-[#ea580c] active:bg-[#c2410c] text-white font-bold text-sm rounded-full sm:rounded-[7px] shadow-md hover:shadow-lg transition-all duration-150 cursor-pointer text-center"
@@ -589,7 +692,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 1. Razón social * */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Razón social
+                Razón social <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="text"
@@ -610,7 +713,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 2. Rut empresa * */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Rut empresa
+                Rut empresa <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="text"
@@ -632,7 +735,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 3. ¿Cuentas con página web o ecommerce? */}
             <div className="col-span-1 md:col-span-2 py-1">
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-2">
-                ¿Cuentas con página web o ecommerce?
+                ¿Cuentas con página web o ecommerce? <span className="text-[#ff4d4f]">*</span>
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <button
@@ -676,7 +779,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
               <>
                 <div>
                   <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                    Página web
+                    Página web <span className="text-[#ff4d4f]">*</span>
                   </label>
                   <input
                     type="text"
@@ -696,7 +799,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
 
                 <div>
                   <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                    Plataforma de ecommerce
+                    Plataforma de ecommerce <span className="text-[#ff4d4f]">*</span>
                   </label>
                   <CustomDropdown
                     value={form2.plataforma}
@@ -719,7 +822,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
                   {form2.plataforma === 'Otra' && (
                     <div className="mt-3.5 animate-fadeIn">
                       <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                        Tu plataforma
+                        Tu plataforma <span className="text-[#ff4d4f]">*</span>
                       </label>
                       <input
                         type="text"
@@ -744,7 +847,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 5. Correo * */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Correo
+                Correo <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="email"
@@ -765,7 +868,7 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
             {/* 6. Celular * */}
             <div>
               <label className="block font-nunito text-[14px] font-semibold text-[#303030] mb-1.5">
-                Celular
+                Celular <span className="text-[#ff4d4f]">*</span>
               </label>
               <input
                 type="tel"
@@ -787,39 +890,21 @@ export default function SoyStarkenForm({ optionType = 'benefits', onSubmitted })
               )}
             </div>
 
-            {/* 7. Checkbox Términos y Condiciones */}
-            <div className="col-span-1 md:col-span-2 pt-1.5">
-              <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={form2.terminos}
-                  onChange={(e) => handleForm2Change('terminos', e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-[#009239] border-gray-300 focus:ring-[#009239] cursor-pointer"
-                />
-                <span className="font-nunito text-[14px] text-[#303030] leading-relaxed">
-                  He leído y acepto los{' '}
-                  <a
-                    href="#terminos"
-                    onClick={(e) => e.preventDefault()}
-                    className="text-[#6941C6] font-semibold underline hover:text-[#53389E]"
-                  >
-                    términos de uso y la política de privacidad.
-                  </a>
-                </span>
-              </label>
-              {showError('terminos') && (
-                <p className="font-nunito text-xs text-[#ff4d4f] mt-1 font-normal">{errors2.terminos}</p>
-              )}
-            </div>
-
-            {/* Nota de campo obligatorio */}
-            <div className="col-span-1 md:col-span-2 pt-0.5">
-              <p className="font-nunito text-[14px] text-[#505050]">Todos los campos son obligatorios</p>
-            </div>
+            {/* 7. Privacidad y comunicaciones */}
+            <PrivacyAndCommsSection
+              terminos={form2.terminos}
+              comunicaciones={form2.comunicaciones}
+              onTerminosChange={(checked) => handleForm2Change('terminos', checked)}
+              onComunicacionesChange={(checked) => handleForm2Change('comunicaciones', checked)}
+              terminosError={showError('terminos') ? errors2.terminos : ''}
+            />
           </div>
 
-          {/* Botón Enviar en color Naranjo #F97316 alineado a la derecha */}
-          <div className="pt-10 sm:pt-11 flex justify-end">
+          {/* Nota de campos obligatorios y Botón Enviar */}
+          <div className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <p className="font-nunito text-[14px] text-[#505050]">
+              Los campos marcados con <span className="text-[#ff4d4f] font-semibold">*</span> son obligatorios.
+            </p>
             <button
               type="submit"
               className="w-full sm:w-56 py-3.5 px-8 bg-[#F97316] hover:bg-[#ea580c] active:bg-[#c2410c] text-white font-bold text-sm rounded-full sm:rounded-[7px] shadow-md hover:shadow-lg transition-all duration-150 cursor-pointer text-center"
